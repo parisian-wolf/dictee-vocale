@@ -37,5 +37,17 @@ mesuré sur une voix humaine disant les commandes. Flux réel par `Detecteur.pou
 6 voix Kokoro (48 triples par commande) et `upmc` (64 triples). Plage sur les 4 conditions
 (propre, bruit 10 dB, téléphone 8 kHz, téléphone + bruit 15 dB).
 
-> Tableau en cours de mise à jour : le comptage des trois occurrences vient d'être corrigé et la mesure
-> finale tourne encore.
+| Mesure | envoyer | ta gueule |
+|---|---|---|
+| Détection 3×, voix Kokoro | 81–90 % | 90–96 % |
+| Détection 3×, voix `upmc` | 59–67 % | 98–100 % |
+| Objectif de 95 % en propre | **manqué** | manqué de peu (Kokoro : 90 %), atteint (`upmc`) |
+| Déclenchement sur un ou deux | 0/42 | 0/42 |
+| Jurons et phrases courantes | 0/196 | 0/196 |
+| Mots proches répétés 3 fois (« ta gamelle »…) | 9/140 | 18/140 |
+| Fausses alertes, 22,85 h de vraie parole | 0 | 1 (0,04/h) |
+| La même parole en qualité téléphone | 2 (0,09/h) | 0 |
+
+Le point faible est « envoyer ». Le levier suivant est d'ajouter sa propre voix (ci-dessus).
+Les voix de test ont servi à orienter l'entraînement, le comptage et le choix final des seuils : ces chiffres
+sont donc un peu optimistes.
