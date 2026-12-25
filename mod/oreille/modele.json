@@ -1,0 +1,17 @@
+{
+ "trames": 120,
+ "saut": 8,
+ "refractaire": 30,
+ "ecart_max": 220,
+ "total_max": 420,
+ "commandes": {
+  "envoyer": {
+   "seuil": 0.03,
+   "creux": 0.85
+  },
+  "ta_gueule": {
+   "seuil": 0.15,
+   "creux": 0.85
+  }
+ }
+}

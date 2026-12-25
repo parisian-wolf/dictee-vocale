@@ -1,0 +1,10 @@
+# jamais dans le dépôt public : voix, données, environnements
+entrainement/ma_voix/
+entrainement/travail/
+*.wav
+*.parquet
+*.pkl
+*.pt
+venv/
+.venv/
+__pycache__/

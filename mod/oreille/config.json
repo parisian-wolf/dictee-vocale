@@ -1,0 +1,12 @@
+{
+  "_note": "micro : null = micro par défaut, sinon numéro ou nom (voir --micros). Noms anglais de dictée connus ; noms de lecture et de brouillon SUPPOSÉS, à corriger avec --inspecter.",
+  "micro": null,
+  "fenetre": "^Claude$",
+  "boutons": {
+    "ouvrir_dictee": ["^dictate$", "^press and hold to record$", "^(dicter|dictée|maintenir pour enregistrer)$"],
+    "fermer_dictee": ["^finish dictation$", "^stop dictation$", "^(terminer|arrêter) la dictée$"],
+    "lire": ["^read( (this )?(response|message))? aloud$", "^read( response| message)?$", "^lire( la réponse| le message)?( à (voix haute|haute voix))?$"],
+    "arreter_lecture": ["^stop (reading|read[- ]aloud|speaking|playback|audio)( aloud)?$", "^(arrêter|interrompre) la lecture( à (voix haute|haute voix))?$"]
+  },
+  "brouillon": ["^prompt$", "^(write|reply|message).*claude.*$", "^(écrire|répondre|message).*claude.*$"]
+}

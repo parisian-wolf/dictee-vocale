@@ -1,0 +1,9 @@
+torch
+piper-tts
+numpy
+scipy
+onnx
+onnxruntime
+pyarrow
+soundfile
+pyworld

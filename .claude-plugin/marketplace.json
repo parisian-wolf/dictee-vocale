@@ -1,0 +1,5 @@
+{
+  "name": "dictee-vocale",
+  "owner": { "name": "parisian-wolf" },
+  "plugins": [{ "name": "mains-libres", "source": "./mod" }]
+}
