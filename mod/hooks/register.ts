@@ -8,7 +8,7 @@ const NOMS = { off: '', dictee: 'dictée', travail: 'au travail', lecture: 'lect
 
 let etat: Etat = 'off'
 let tour = 0 // change à chaque transition : une suite d'actions périmée s'arrête
-let tourClaude: string | null = null
+let tourClaude: string | null = null // tour en cours, suivi même mode coupé
 let aide: Awaited<ReturnType<EngineInterface['process']['open']>>['token'] | null = null
 let numero = 0
 const attentes = new Map<number, (r: Reponse) => void>()
@@ -148,7 +148,6 @@ const couper = async ($: EngineInterface) => {
 const arreter = async ($: EngineInterface) => {
   const avant = etat
   passer($, 'off')
-  tourClaude = null
   const token = aide
   if (!token) return
   await ecouter($, null)
@@ -175,7 +174,7 @@ const recevoir = ($: EngineInterface, ligne: string) => {
 
 const ecouterAide = async ($: EngineInterface, token: NonNullable<typeof aide>) => {
   let reste = ''
-  let cause = '' // dernière ligne d'erreur de Python, pour le diagnostic
+  let cause = '' // dernière ligne d'erreur du compagnon, pour le diagnostic
   try {
     for (;;) {
       const morceau = await $.process.read({ token })
@@ -196,18 +195,13 @@ const ecouterAide = async ($: EngineInterface, token: NonNullable<typeof aide>) 
   aide = null
   for (const resoudre of attentes.values()) resoudre({ ok: false, erreur: 'assistant arrêté' })
   passer($, 'off')
-  $.ui.toast(`L'assistant vocal s'est arrêté (mod\\installer.ps1 lancé ?). ${cause}`)
+  $.ui.toast(`L'assistant vocal s'est arrêté. ${cause}`)
 }
 
 const demarrer = async ($: EngineInterface) => {
-  const local = await $.env.get('LOCALAPPDATA')
   try {
     const enfant = await $.process.open({
-      argv: [
-        `${local}\\mains-libres\\venv\\Scripts\\python.exe`,
-        `${$.plugin.root}/oreille/oreille.py`,
-      ],
-      env: { PYTHONUTF8: '1' },
+      argv: [`${$.plugin.root}/compagnon/mains-libres.exe`],
     })
     aide = enfant.token
     const token = enfant.token
@@ -215,7 +209,7 @@ const demarrer = async ($: EngineInterface) => {
   } catch {
     passer($, 'off')
 
-    return $.ui.toast("L'assistant ne démarre pas : lancez mod\\installer.ps1.")
+    return $.ui.toast("L'assistant ne démarre pas (Windows x64 seulement ; antivirus ?).")
   }
   const r = await demander($, 'etat')
   if (!aide) return
@@ -223,6 +217,12 @@ const demarrer = async ($: EngineInterface) => {
     $.ui.toast(`L'assistant ne répond pas : ${r.erreur}`)
 
     return arreter($)
+  }
+  // Activé pendant un tour : la dictée attendra sa fin.
+  if (tourClaude !== null) {
+    passer($, 'travail')
+
+    return ecouter($, 'ta_gueule')
   }
   await rouvrir($)
 }
@@ -250,9 +250,9 @@ export const register: Register = on => {
   })
 
   on('turn.start', ($, e, next) => {
+    if (e.agentId === undefined) tourClaude = e.turnId
     if (etat !== 'off' && e.agentId === undefined) {
       const avant = etat
-      tourClaude = e.turnId
       passer($, 'travail')
       plusTard($, async () => {
         await ecouter($, 'ta_gueule')
@@ -272,6 +272,7 @@ export const register: Register = on => {
       passer($, muet ? 'dictee' : 'lecture')
       plusTard($, () => (muet ? rouvrir($) : lire($)))
     }
+    if (e.turnId === tourClaude) tourClaude = null
 
     return next(e)
   })

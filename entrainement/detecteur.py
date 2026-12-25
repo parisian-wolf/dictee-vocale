@@ -1,4 +1,4 @@
-"""Repère "envoyer" ou "ta gueule" dits trois fois de suite (numpy + onnxruntime)."""
+"""Référence Python du détecteur (entraînement et mesures). Le .exe le refait en Rust : compagnon/."""
 import json
 import os
 
@@ -31,8 +31,11 @@ def logmel(x):
 
 class Detecteur:
     def __init__(self, dossier: str | None = None):
-        dossier = dossier or os.path.dirname(os.path.abspath(__file__))
-        with open(os.path.join(dossier, "modele.json"), encoding="utf-8") as f:
+        ici = os.path.dirname(os.path.abspath(__file__))
+        # Par défaut : le réseau ONNX est ici, les réglages sont ceux embarqués dans le .exe.
+        reglages = dossier or os.path.join(ici, "..", "compagnon", "modele")
+        dossier = dossier or ici
+        with open(os.path.join(reglages, "modele.json"), encoding="utf-8") as f:
             self.cfg = json.load(f)
         o = ort.SessionOptions()
         o.intra_op_num_threads = o.inter_op_num_threads = 1

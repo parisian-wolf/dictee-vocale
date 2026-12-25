@@ -15,7 +15,22 @@ from detecteur import CLASSES, NMEL, PAS, TRAME, logmel
 
 TRAMES, SAUT = 120, 8
 L = TRAME + (TRAMES - 1) * PAS
-MODELE = os.path.join(os.path.dirname(__file__), "..", "mod", "oreille")
+ICI = os.path.dirname(os.path.abspath(__file__))
+MODELE = os.path.join(ICI, "..", "compagnon", "modele")  # embarqué dans le .exe
+ONNX = os.path.join(ICI, "modele.onnx")
+
+
+def ecrire_poids(onnx_path=ONNX, bin_path=os.path.join(MODELE, "modele.bin")):
+    """Poids pour le .exe : float32 petit-boutiste, dans l'ordre d'emploi par les nœuds."""
+    import onnx
+    from onnx import numpy_helper
+    g = onnx.load(onnx_path).graph
+    poids = {i.name: numpy_helper.to_array(i) for i in g.initializer}
+    with open(bin_path, "wb") as f:
+        for n in g.node:
+            for nom in n.input:
+                if nom in poids:
+                    f.write(poids[nom].astype("<f4").tobytes())
 
 
 def lire_wav(p):
@@ -25,7 +40,7 @@ def lire_wav(p):
 
 
 def ma_voix(dossier, s, reel):
-    """Triples enregistrés par enregistrer.py : ajoutés en positifs, ~1 positif sur 4."""
+    """Triples enregistrés par mains-libres.exe --enregistrer : ajoutés en positifs, ~1 positif sur 4."""
     for mot in CLASSES[1:]:
         pris, fichiers = [], glob.glob(f"{dossier}/{mot}_*.wav")
         for p in fichiers:
@@ -237,12 +252,13 @@ def main():
         def forward(self, x):
             return self.n(x).softmax(1)
 
-    torch.onnx.export(Export(net.eval()), torch.zeros(1, NMEL, TRAMES), f"{MODELE}/modele.onnx",
+    torch.onnx.export(Export(net.eval()), torch.zeros(1, NMEL, TRAMES), ONNX,
                       input_names=["mel"], output_names=["p"], opset_version=17, dynamo=False)
     cfg = {"trames": TRAMES, "saut": SAUT, "refractaire": 30, "ecart_max": 220, "total_max": 420,
            "commandes": {c: {"seuil": 0.1, "creux": 0.85} for c in CLASSES[1:]}}
     json.dump(cfg, open(f"{MODELE}/modele.json", "w"), indent=1)
-    print("modèle :", os.path.getsize(f"{MODELE}/modele.onnx"), "octets")
+    ecrire_poids()
+    print("modèle :", os.path.getsize(ONNX), "octets ; recompiler compagnon/ pour l'embarquer")
 
 
 if __name__ == "__main__":

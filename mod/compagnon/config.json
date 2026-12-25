@@ -1,5 +1,5 @@
 {
-  "_note": "micro : null = micro par défaut, sinon numéro ou nom (voir --micros). Noms anglais de dictée connus ; noms de lecture et de brouillon SUPPOSÉS, à corriger avec --inspecter.",
+  "_note": "micro : null = micro par défaut, sinon numéro ou bout de nom (voir mains-libres.exe --micros). Noms anglais de dictée connus ; noms de lecture et de brouillon SUPPOSÉS, à corriger avec --inspecter.",
   "micro": null,
   "fenetre": "^Claude$",
   "boutons": {

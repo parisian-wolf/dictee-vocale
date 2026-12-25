@@ -16,7 +16,6 @@ describe('enlever', () => {
 // Faux assistant et faux moteur sous le mod.
 function monde(on: any, brouillon: string | null) {
   const clock = mock.clock(on)
-  mock.env(on, { LOCALAPPDATA: 'C:\\L' })
   const vu = { faire: [] as string[], ecouter: [] as unknown[], envois: [] as string[], avortes: 0 }
   const file: string[] = []
   let reveil: (() => void) | null = null
@@ -128,4 +127,17 @@ test('ta gueule pendant la lecture : coupe ; la fin tardive est ignorée', async
   await m.avancer(1000)
   expect(m.vu.faire).toEqual(['couper_lecture', 'ouvrir_dictee'])
   expect(m.vu.avortes).toBe(0)
+})
+
+test('activé pendant un tour : pas de dictée avant sa fin', async ($, on) => {
+  const m = monde(on, '')
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.turn.start({ text: 'x', turnId: 't' })
+  await ($ as any).command.run({ command: 'mains-libres', args: '' })
+  await m.avancer()
+  expect(m.vu.faire).toEqual(['etat'])
+  expect(m.vu.ecouter.at(-1)).toBe('ta_gueule')
+  await $.turn.complete({ turnId: 't', answer: '', durationMs: 1, isAborted: false, reason: 'answer' })
+  await m.avancer()
+  expect(m.vu.faire).toEqual(['etat', 'ouvrir_dictee'])
 })

@@ -1,7 +1,8 @@
 # L'oreille : entraînement du détecteur
 
 Un petit réseau (97 000 paramètres, ONNX de 390 Ko) repère « envoyer » et « ta gueule » ; `detecteur.py`
-ne déclenche qu'à la troisième occurrence d'affilée. Tout s'entraîne sur 4 cœurs de CPU (environ 1 h 30).
+ne déclenche qu'à la troisième occurrence d'affilée. C'est la référence d'entraînement et de mesure :
+le mod exécute le même calcul en Rust (`compagnon/`). Tout s'entraîne sur 4 cœurs de CPU (environ 1 h 30).
 
 ## Refaire
 
@@ -10,14 +11,17 @@ ne déclenche qu'à la troisième occurrence d'affilée. Tout s'entraîne sur 4 
     pip install -r entrainement/requirements.txt
     python entrainement/donnees.py --travail entrainement/travail   # ~10 Go avec la suite
     python entrainement/entrainer.py --travail entrainement/travail
-    python entrainement/evaluer.py --travail entrainement/travail   # règle les seuils dans modele.json
+    python entrainement/evaluer.py --travail entrainement/travail   # règle les seuils dans compagnon/modele/modele.json
+
+`entrainer.py` écrit `modele.onnx` ici et `modele.bin` + `modele.json` dans `compagnon/modele/`.
+Il faut ensuite recompiler le compagnon (voir le README principal) pour embarquer le nouveau modèle.
 
 ## Ajouter ta voix (recommandé)
 
-Sous Windows, avec le micro réellement utilisé : `pip install sounddevice numpy` puis
-`python entrainement/enregistrer.py` (20 prises de chaque commande et 2 minutes de parole libre).
-Ensuite `entrainer.py --ma-voix entrainement/ma_voix`, puis `evaluer.py`.
-Le dossier `ma_voix/` est ignoré par git : il ne doit jamais être publié.
+Sous Windows, avec le micro réellement utilisé : `mains-libres.exe --enregistrer` (20 prises de chaque commande
+et 2 minutes de parole libre, dans `Documents\mains-libres\ma_voix`, chemin affiché à l'écran).
+Ensuite `entrainer.py --ma-voix <ce dossier>`, puis `evaluer.py`.
+Ces enregistrements ne doivent jamais être publiés (`ma_voix/` et les `.wav` sont ignorés par git).
 
 ## Sources et licences
 

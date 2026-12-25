@@ -8,7 +8,6 @@ from multiprocessing import Pool
 import numpy as np
 from scipy.signal import fftconvolve, resample_poly
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "mod", "oreille"))
 F = 16000
 HF = "https://huggingface.co"
 KOKORO = f"{HF}/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main"

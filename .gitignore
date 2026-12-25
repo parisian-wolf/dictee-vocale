@@ -5,6 +5,7 @@ entrainement/travail/
 *.parquet
 *.pkl
 *.pt
+target/
 venv/
 .venv/
 __pycache__/

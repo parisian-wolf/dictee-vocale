@@ -1,4 +1,0 @@
-numpy
-onnxruntime
-sounddevice
-uiautomation; sys_platform == "win32"
